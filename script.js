@@ -138,7 +138,7 @@ function gambarKolase() {
 
   state.foto.forEach((item, i) => {
     const k = kotak[i];
-    const sumber = item.hasil || item.gambar;
+    const sumber = ambilHasil(item);
 
     ctx.save();
     ctx.translate(k.x + k.w / 2, k.y + k.h / 2);
@@ -164,3 +164,70 @@ document.querySelectorAll('input[name="gaya"]').forEach((radio) => {
 });
 
 gambarKolase();
+function olahFoto(gambar, efek) {
+  const skala = Math.min(1, 2000 / Math.max(gambar.naturalWidth, gambar.naturalHeight));
+  const salinan = document.createElement('canvas');
+  salinan.width = Math.round(gambar.naturalWidth * skala);
+  salinan.height = Math.round(gambar.naturalHeight * skala);
+
+  const c = salinan.getContext('2d');
+  c.drawImage(gambar, 0, 0, salinan.width, salinan.height);
+
+  const data = c.getImageData(0, 0, salinan.width, salinan.height);
+  const p = data.data; // urutannya: merah, hijau, biru, transparan
+
+  for (let i = 0; i < p.length; i += 4) {
+    let r = p[i], g = p[i + 1], b = p[i + 2];
+
+    if (efek.includes('ngejreng')) {
+      const abu = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = abu + (r - abu) * 1.5;
+      g = abu + (g - abu) * 1.5;
+      b = abu + (b - abu) * 1.5;
+    }
+    if (efek.includes('hitamputih')) {
+      r = g = b = 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+    if (efek.includes('sepia')) {
+      [r, g, b] = [
+        0.393 * r + 0.769 * g + 0.189 * b,
+        0.349 * r + 0.686 * g + 0.168 * b,
+        0.272 * r + 0.534 * g + 0.131 * b,
+      ];
+    }
+    if (efek.includes('cerah')) {
+      r *= 1.2; g *= 1.2; b *= 1.2;
+    }
+    if (efek.includes('kontras')) {
+      r = (r - 128) * 1.3 + 128;
+      g = (g - 128) * 1.3 + 128;
+      b = (b - 128) * 1.3 + 128;
+    }
+
+    p[i] = r; p[i + 1] = g; p[i + 2] = b;
+  }
+
+  c.putImageData(data, 0, 0);
+  return salinan;
+}
+
+// Mengolah ulang hanya kalau pilihan efek berubah
+function ambilHasil(item) {
+  if (state.efek.length === 0) return item.gambar;
+
+  const kunci = state.efek.join(',');
+  if (item.kunci !== kunci) {
+    item.hasil = olahFoto(item.gambar, state.efek);
+    item.kunci = kunci;
+  }
+  return item.hasil;
+}
+
+const kotakEfek = document.querySelectorAll('input[name="efek"]');
+
+kotakEfek.forEach((kotak) => {
+  kotak.addEventListener('change', () => {
+    state.efek = [...kotakEfek].filter((k) => k.checked).map((k) => k.value);
+    gambarKolase();
+  });
+});
