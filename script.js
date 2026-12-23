@@ -131,6 +131,7 @@ function gambarPas(sumber, x, y, w, h) {
 }
 
 function gambarKolase() {
+    document.getElementById('tombol-unduh').disabled = state.foto.length === 0; // baris baru
   ctx.fillStyle = '#f4ede4';
   ctx.fillRect(0, 0, kanvas.width, kanvas.height);
 
@@ -231,3 +232,34 @@ kotakEfek.forEach((kotak) => {
     gambarKolase();
   });
 });
+const tombolUnduh = document.getElementById('tombol-unduh');
+const tombolReset = document.getElementById('tombol-reset');
+
+function unduhKolase() {
+  if (state.foto.length === 0) return;
+
+  kanvas.toBlob((blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kolase-story.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
+}
+
+function mulaiUlang() {
+  state.foto.forEach((item) => URL.revokeObjectURL(item.url));
+  state.foto = [];
+  state.efek = [];
+  state.gaya = 'kotak';
+
+  kotakEfek.forEach((k) => (k.checked = false));
+  document.querySelector('input[name="gaya"][value="kotak"]').checked = true;
+  pesan.textContent = '';
+
+  tampilkanDaftarFoto();
+}
+
+tombolUnduh.addEventListener('click', unduhKolase);
+tombolReset.addEventListener('click', mulaiUlang);
