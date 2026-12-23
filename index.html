@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kolase Story</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Kolase Story</h1>
+
+    <section>
+      <h2>1. Pilih Foto (maksimal 5)</h2>
+      <input type="file" id="input-foto" multiple accept="image/jpeg,image/png,image/webp">
+      <p id="pesan"></p>
+      <ul id="daftar-foto"></ul>
+    </section>
+
+    <section id="pilihan-gaya">
+      <h2>2. Pilih Gaya</h2>
+      <label><input type="radio" name="gaya" value="susun"> Susun</label>
+      <label><input type="radio" name="gaya" value="kotak" checked> Kotak</label>
+      <label><input type="radio" name="gaya" value="utama"> Foto Utama</label>
+      <label><input type="radio" name="gaya" value="zigzag"> Zigzag</label>
+      <label><input type="radio" name="gaya" value="polaroid"> Polaroid</label>
+    </section>
+
+    <section id="pilihan-efek">
+      <h2>3. Pilih Efek</h2>
+      <label><input type="checkbox" name="efek" value="cerah"> Cerah</label>
+      <label><input type="checkbox" name="efek" value="kontras"> Kontras</label>
+      <label><input type="checkbox" name="efek" value="ngejreng"> Ngejreng</label>
+      <label><input type="checkbox" name="efek" value="sepia"> Sepia</label>
+      <label><input type="checkbox" name="efek" value="hitamputih"> Hitam Putih</label>
+    </section>
+
+    <section>
+      <h2>4. Hasil</h2>
+      <canvas id="kanvas" width="1080" height="1920"></canvas>
+      <button id="tombol-unduh" disabled>Unduh</button>
+      <button id="tombol-reset">Mulai Ulang</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
